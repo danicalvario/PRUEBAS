@@ -30,6 +30,19 @@
         .meta {
             margin-bottom: 20px;
         }
+        .uca-link {
+            display: inline-block;
+            margin-top: 25px;
+            background-color: #ffffff;
+            padding: 15px 25px;
+            border-radius: 10px;
+            text-decoration: none;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+            transition: transform 0.2s ease;
+        }
+        .uca-link:hover {
+            transform: scale(1.04);
+        }
     </style>
 </head>
 <body>
@@ -47,5 +60,13 @@
     <p>
         Este repositorio y fichero tienen como objetivo principal servir de práctica para aprender a utilizar nuevas herramientas informáticas en el marco de una nueva asignatura del <strong>Máster en Dirección Turística</strong> de la <strong>Universidad de Cádiz (UCA)</strong>.
     </p>
+
+    <!-- Imagen clicable que redirige a la web oficial de la Universidad de Cádiz -->
+    <a href="https://www.uca.es" target="_blank" rel="noopener noreferrer" class="uca-link" title="Ir a la web de la Universidad de Cádiz">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Logo_UCA.svg/512px-Logo_UCA.svg.png" 
+             alt="Logo de la Universidad de Cádiz" 
+             width="220" 
+             onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22260%22 height=%2275%22 viewBox=%220 0 260 75%22><rect width=%22260%22 height=%2275%22 fill=%22%23ffffff%22/><circle cx=%2240%22 cy=%2237%22 r=%2226%22 fill=%22%23005696%22/><text x=%2240%22 y=%2243%22 font-family=%22Arial, sans-serif%22 font-size=%2216%22 font-weight=%22bold%22 fill=%22%23ffffff%22 text-anchor=%22middle%22>UCA</text><text x=%2280%22 y=%2234%22 font-family=%22Georgia, serif%22 font-size=%2217%22 font-weight=%22bold%22 fill=%22%23005696%22>Universidad</text><text x=%2280%22 y=%2254%22 font-family=%22Georgia, serif%22 font-size=%2217%22 font-weight=%22bold%22 fill=%22%23005696%22>de Cádiz</text></svg>';">
+    </a>
 </body>
 </html>
