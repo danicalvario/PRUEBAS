@@ -3,92 +3,771 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> JUEVES - Daniela Calvario</title>
+    <meta name="theme-color" content="#f6f3ed">
+    <title>Gráficas HTML — Panel de población</title>
     <style>
+        :root {
+            color-scheme: light;
+            --sand: #f6f3ed;
+            --paper: #fffefa;
+            --ink: #332b27;
+            --muted: #8d817a;
+            --line: #eee8df;
+            --mahogany: #774a3a;
+            --mahogany-dark: #543529;
+            --clay: #b8795b;
+            --sage: #8c9a7a;
+            --gold: #d7b77c;
+            --rose: #c98e82;
+            --shadow: 0 10px 32px rgba(70, 49, 37, .045);
+        }
+
+        * { box-sizing: border-box; }
+
         body {
-            background-color: #1565c0;
-            color: #ffffff;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.6;
-            max-width: 800px;
-            margin: 50px auto;
-            padding: 30px;
+            min-width: 760px;
+            min-height: 100vh;
+            margin: 0;
+            background: var(--sand);
+            color: var(--ink);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            font-size: 14px;
+            -webkit-font-smoothing: antialiased;
         }
-        h1 {
-            border-bottom: 2px solid #ffffff;
-            padding-bottom: 10px;
+
+        button, select, input { font: inherit; }
+        button, select { color: inherit; }
+
+        .app {
+            display: grid;
+            grid-template-columns: 232px minmax(0, 1fr);
+            min-height: 100vh;
         }
-        a {
-            color: #ffffff;
-            text-decoration: underline;
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            padding: 28px 17px 20px;
+            background: #fffefa;
+            border-right: 1px solid var(--line);
         }
-        hr {
-            border: 0;
-            border-top: 1px solid rgba(255, 255, 255, 0.5);
-            margin: 25px 0;
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 0 11px;
+            color: var(--mahogany-dark);
+            font-size: 15px;
+            font-weight: 750;
+            letter-spacing: -.3px;
         }
-        .meta {
-            margin-bottom: 20px;
+
+        .brand-icon {
+            display: grid;
+            width: 35px;
+            height: 35px;
+            place-items: center;
+            border-radius: 12px;
+            background: var(--mahogany);
+            color: white;
         }
-        .uca-link {
-            display: inline-block;
-            margin-top: 25px;
-            background-color: #ffffff;
-            padding: 15px 25px;
+
+        .brand-icon svg { width: 19px; height: 19px; }
+        .nav-label { margin: 43px 11px 12px; color: #aa9d94; font-size: 10px; font-weight: 750; letter-spacing: 1.4px; }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 43px;
+            padding: 0 12px;
             border-radius: 10px;
+            color: #81756d;
+            font-size: 13px;
+            font-weight: 600;
             text-decoration: none;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
-            transition: transform 0.2s ease;
+            transition: background .2s, color .2s, transform .2s;
         }
-        .uca-link:hover {
-            transform: scale(1.04);
+
+        .nav-item:hover { transform: translateX(2px); background: #f8f3ed; color: var(--mahogany); }
+        .nav-item.active { background: #f4ece6; color: var(--mahogany); }
+        .nav-item svg { width: 17px; height: 17px; }
+
+        .sidebar-note {
+            margin-top: auto;
+            padding: 16px 13px;
+            border: 1px solid #eee6dc;
+            border-radius: 13px;
+            background: #fbf8f2;
         }
-        .sea-image {
-            margin: 30px 0;
+
+        .sidebar-note strong { display: block; margin-bottom: 6px; font-size: 12px; }
+        .sidebar-note span { color: var(--muted); font-size: 11px; line-height: 1.55; }
+
+        main { min-width: 0; padding: 29px 38px 38px; }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 38px;
         }
-        .sea-image img {
-            display: block;
-            width: 100%;
-            height: auto;
-            border-radius: 10px;
+
+        .breadcrumb { color: #a0968f; font-size: 12px; }
+        .breadcrumb b { color: var(--mahogany); font-weight: 650; }
+        .top-actions { display: flex; align-items: center; gap: 16px; }
+
+        .sync-label { display: flex; align-items: center; gap: 7px; color: #897e76; font-size: 11px; }
+        .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #87a17d; box-shadow: 0 0 0 3px #e9efe5; }
+
+        .refresh-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 38px;
+            padding: 0 13px;
+            border: 1px solid #e8dfd6;
+            border-radius: 9px;
+            background: var(--paper);
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 650;
+            transition: border-color .2s, transform .2s, box-shadow .2s;
         }
-        .sea-image figcaption {
-            margin-top: 8px;
-            font-size: 0.9em;
+
+        .refresh-button:hover { transform: translateY(-1px); border-color: #c9ab99; box-shadow: 0 4px 12px #49372b10; }
+        .refresh-button svg { width: 14px; height: 14px; }
+        .refresh-button:disabled { cursor: wait; opacity: .7; }
+        .refresh-button.loading svg { animation: spin .9s linear infinite; }
+
+        .eyebrow { margin: 0 0 9px; color: var(--clay); font-size: 10px; font-weight: 750; letter-spacing: 1.7px; }
+        .page-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 25px; }
+        h1 { margin: 0; color: var(--mahogany-dark); font-family: Georgia, "Times New Roman", serif; font-size: 34px; font-weight: 500; letter-spacing: -.8px; }
+        .subtitle { margin: 9px 0 0; color: var(--muted); font-size: 12px; }
+
+        .filter-wrap { display: flex; flex-direction: column; gap: 6px; color: #94877f; font-size: 10px; font-weight: 700; }
+        .filter-wrap select {
+            min-width: 190px;
+            height: 39px;
+            padding: 0 30px 0 12px;
+            border: 1px solid #e8dfd6;
+            border-radius: 9px;
+            outline: 0;
+            background-color: var(--paper);
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .filter-wrap select:focus, .search-input:focus { border-color: #b9947e; box-shadow: 0 0 0 3px #b9947e1c; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; margin-bottom: 17px; }
+
+        .stat-card, .panel {
+            border: 1px solid #eee8df;
+            border-radius: 14px;
+            background: var(--paper);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-card { min-height: 121px; padding: 17px 18px 15px; animation: rise .55s both; }
+        .stat-card:nth-child(2) { animation-delay: .07s; }
+        .stat-card:nth-child(3) { animation-delay: .14s; }
+        .stat-card:nth-child(4) { animation-delay: .21s; }
+        .stat-top { display: flex; align-items: center; justify-content: space-between; color: #81756d; font-size: 11px; font-weight: 600; }
+        .stat-icon { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 9px; color: var(--mahogany); background: #f4ece6; }
+        .stat-icon svg { width: 15px; height: 15px; }
+        .stat-value { display: block; margin-top: 9px; color: var(--mahogany-dark); font-family: Georgia, "Times New Roman", serif; font-size: 29px; line-height: 1; }
+        .stat-foot { margin-top: 7px; color: #a0968f; font-size: 10px; }
+
+        .insight-strip {
+            position: relative;
+            display: grid;
+            grid-template-columns: minmax(210px, 1.15fr) repeat(3, minmax(140px, .85fr));
+            align-items: center;
+            gap: 16px;
+            overflow: hidden;
+            margin-bottom: 17px;
+            padding: 17px 20px;
+            border: 1px solid #e8ded3;
+            border-radius: 14px;
+            background:
+                radial-gradient(ellipse at 2% 15%, rgba(201, 142, 130, .16), transparent 34%),
+                linear-gradient(110deg, #fffdfa 0%, #fbf7f0 100%);
+            box-shadow: var(--shadow);
+            animation: rise .55s .08s both;
+        }
+
+        .insight-intro { display: flex; align-items: center; gap: 12px; }
+        .insight-spark {
+            display: grid;
+            width: 37px;
+            height: 37px;
+            flex: 0 0 37px;
+            place-items: center;
+            border: 1px solid #ead8c7;
+            border-radius: 12px;
+            background: #f7ede3;
+            color: var(--mahogany);
+            animation: sparkle 3s ease-in-out infinite;
+        }
+        .insight-spark svg { width: 18px; height: 18px; }
+        .insight-intro strong { display: block; color: var(--mahogany-dark); font-family: Georgia, "Times New Roman", serif; font-size: 17px; font-weight: 500; }
+        .insight-intro span { display: block; margin-top: 4px; color: #9c8d82; font-size: 9px; letter-spacing: .45px; }
+        .insight-metric { min-height: 43px; padding-left: 15px; border-left: 1px solid #e9e1d8; }
+        .insight-metric span { display: block; color: #a09287; font-size: 9px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; }
+        .insight-metric strong { display: block; overflow: hidden; margin-top: 7px; color: #594338; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+
+        .charts-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, .85fr); gap: 16px; margin-bottom: 16px; }
+        #age-analysis, #employment-analysis, #overview { scroll-margin-top: 20px; }
+        .panel { min-width: 0; padding: 19px 20px; animation: rise .6s .12s both; }
+        .panel-heading { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+        .panel-title { margin: 0; color: #4a3b33; font-size: 13px; font-weight: 700; }
+        .panel-description { margin: 5px 0 0; color: #a0968f; font-size: 10px; }
+        .panel-tag { padding: 5px 8px; border-radius: 7px; background: #f7f2eb; color: #9b7866; font-size: 9px; font-weight: 700; white-space: nowrap; }
+
+        .age-chart { display: flex; align-items: end; justify-content: space-around; height: 190px; margin-top: 14px; padding: 12px 3px 0; border-bottom: 1px solid var(--line); background: repeating-linear-gradient(to bottom, transparent 0, transparent 46px, #f3eee8 47px, transparent 48px); }
+        .age-column { display: flex; height: 100%; min-width: 40px; flex-direction: column; align-items: center; justify-content: end; gap: 8px; padding: 0; border: 0; background: transparent; color: #978a81; font-size: 10px; cursor: pointer; }
+        .age-column:hover .bar-track, .age-column.selected .bar-track { background: #eee3d7; }
+        .age-column:hover .bar, .age-column.selected .bar { background: linear-gradient(180deg, #d3a07e, #69402f); }
+        .age-column:focus-visible, .city-row:focus-visible { outline: 2px solid #bd8c70; outline-offset: 3px; border-radius: 7px; }
+        .age-column .bar-track { display: flex; width: 33px; height: 145px; align-items: end; overflow: hidden; border-radius: 7px 7px 2px 2px; background: #f5f0e9; }
+        .age-column .bar { width: 100%; min-height: 3px; border-radius: 7px 7px 0 0; background: linear-gradient(180deg, #bd8c70, #815342); transform-origin: bottom; animation: grow-up .9s cubic-bezier(.2,.8,.2,1) both; }
+        .age-column:nth-child(2) .bar { animation-delay: .08s; }
+        .age-column:nth-child(3) .bar { animation-delay: .16s; }
+        .age-column:nth-child(4) .bar { animation-delay: .24s; }
+        .age-column:nth-child(5) .bar { animation-delay: .32s; }
+        .age-column:nth-child(6) .bar { animation-delay: .4s; }
+        .age-column:nth-child(7) .bar { animation-delay: .48s; }
+        .age-count { color: #78675d; font-size: 10px; font-weight: 700; }
+
+        .employment-content { display: flex; align-items: center; justify-content: space-around; gap: 18px; min-height: 204px; padding-top: 7px; }
+        .donut {
+            position: relative;
+            display: grid;
+            width: 148px;
+            height: 148px;
+            flex: 0 0 148px;
+            place-items: center;
+            border-radius: 50%;
+            background: conic-gradient(var(--mahogany) 0deg 1deg, #f2ece4 1deg 360deg);
+            transform: rotate(-90deg);
+            animation: donut-in 1.1s cubic-bezier(.2,.8,.2,1) both;
+        }
+        .donut::before { position: absolute; width: 102px; height: 102px; border-radius: 50%; background: var(--paper); content: ""; }
+        .donut-center { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; transform: rotate(90deg); }
+        .donut-center strong { color: var(--mahogany-dark); font-family: Georgia, "Times New Roman", serif; font-size: 27px; font-weight: 500; }
+        .donut-center span { margin-top: 2px; color: #a0968f; font-size: 9px; }
+        .legend { display: grid; gap: 12px; min-width: 128px; }
+        .legend-item { display: grid; width: 100%; grid-template-columns: 8px 1fr auto; align-items: center; gap: 7px; padding: 2px 3px; border: 0; border-radius: 5px; background: transparent; color: #756a63; font-size: 10px; text-align: left; cursor: pointer; transition: background .2s, color .2s; }
+        .legend-item:hover, .legend-item.selected { background: #f7f1e9; color: var(--mahogany); }
+        .legend-item:focus-visible { outline: 2px solid #bd8c70; outline-offset: 2px; }
+        .legend-dot { width: 8px; height: 8px; border-radius: 3px; }
+        .legend-value { color: #4e4038; font-weight: 700; }
+
+        .city-panel { margin-bottom: 16px; }
+        .city-chart { display: grid; gap: 13px; margin-top: 20px; }
+        .city-row { display: grid; width: 100%; grid-template-columns: 155px minmax(80px, 1fr) 35px; align-items: center; gap: 12px; padding: 0; border: 0; background: transparent; color: #756a63; font-size: 10px; text-align: left; cursor: pointer; }
+        .city-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .city-track { height: 9px; overflow: hidden; border-radius: 99px; background: #f2ede6; }
+        .city-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #c99a7c, #80513f); transform-origin: left; animation: grow-right .8s cubic-bezier(.2,.8,.2,1) both; }
+        .city-row:hover .city-fill { background: linear-gradient(90deg, #d8ad8f, #69402f); }
+        .city-row.selected .city-name, .city-row.selected .city-value { color: var(--mahogany); font-weight: 750; }
+        .city-value { text-align: right; color: #65564c; font-weight: 700; }
+
+        .table-panel { padding-bottom: 5px; }
+        .table-tools { display: flex; align-items: center; gap: 9px; }
+        .search-input { width: 185px; height: 33px; padding: 0 10px; border: 1px solid #e8dfd6; border-radius: 8px; outline: 0; background: var(--paper); font-size: 10px; }
+        .table-wrap { overflow-x: auto; margin-top: 15px; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { padding: 10px 12px; border-bottom: 1px solid var(--line); color: #a0968f; font-size: 9px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+        td { padding: 10px 12px; border-bottom: 1px solid #f3eee8; color: #665a52; font-size: 10px; }
+        tbody tr { animation: fade-in .25s both; }
+        tbody tr:last-child td { border-bottom: 0; }
+        .user-code { color: var(--mahogany); font-weight: 700; }
+        .status-pill { display: inline-block; padding: 4px 8px; border-radius: 20px; background: #f2eee7; color: #826c5c; font-size: 9px; }
+        .status-pill[data-status="Estudiante"] { background: #edf1e9; color: #6f8062; }
+        .status-pill[data-status="Desempleado/a"] { background: #f6eae6; color: #a26d5d; }
+        .empty-row { padding: 22px; color: var(--muted); text-align: center; }
+        .footer { padding: 20px 2px 0; color: #a0968f; font-size: 10px; text-align: right; }
+        .error-banner { display: none; margin: 0 0 16px; padding: 13px 15px; border: 1px solid #e7c7bc; border-radius: 10px; background: #fff4f0; color: #8f4938; font-size: 12px; line-height: 1.5; }
+        .error-banner.visible { display: block; }
+        .loading-state { padding: 55px 20px; color: var(--muted); text-align: center; }
+        .loading-state::before { display: block; width: 25px; height: 25px; margin: 0 auto 13px; border: 2px solid #eadfd4; border-top-color: var(--mahogany); border-radius: 50%; content: ""; animation: spin .8s linear infinite; }
+
+        @keyframes rise { from { opacity: 0; transform: translateY(11px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes grow-up { from { transform: scaleY(.02); } to { transform: scaleY(1); } }
+        @keyframes grow-right { from { transform: scaleX(.02); } to { transform: scaleX(1); } }
+        @keyframes donut-in { from { clip-path: inset(0 50% 0 50%); } to { clip-path: inset(0 0 0 0); } }
+        @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes sparkle { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-2px) rotate(5deg); } }
+
+        @media (max-width: 1050px) {
+            .app { grid-template-columns: 190px minmax(0, 1fr); }
+            main { padding-right: 24px; padding-left: 24px; }
+            .sidebar { padding-right: 12px; padding-left: 12px; }
+            .stats-grid { gap: 10px; }
+            .stat-card { padding-right: 13px; padding-left: 13px; }
+            .charts-grid { grid-template-columns: minmax(0, 1.15fr) minmax(270px, .85fr); }
+            .city-row { grid-template-columns: 135px minmax(80px, 1fr) 30px; }
+            .insight-strip { grid-template-columns: minmax(180px, 1.1fr) repeat(3, minmax(115px, .8fr)); gap: 10px; padding-right: 14px; padding-left: 14px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
         }
     </style>
 </head>
 <body>
-    <h1>JUEVES</h1>
-    
-    <div class="meta">
-        <p><strong>Autora:</strong> Daniela Calvario</p>
-        <p><strong>Fecha:</strong> 9 de diciembre de 2026</p>
-        <p><strong>Correo electrónico:</strong> <a href="mailto:tu.correo@uca.es">tu.correo@uca.es</a></p>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="M8 16v-5m4 5V7m4 9V9m4 7v-3"/></svg>
+                </span>
+                <span>gráficas <span style="font-weight:450">HTML</span></span>
+            </div>
+            <p class="nav-label">ESPACIO DE TRABAJO</p>
+            <a class="nav-item active" href="#overview">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/></svg>
+                Resumen general
+            </a>
+            <a class="nav-item" href="#age-analysis">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="M8 15v-4m4 4V7m4 8V9m4 6v-3"/></svg>
+                Análisis demográfico
+            </a>
+            <a class="nav-item" href="#employment-analysis">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.5 6.2"/></svg>
+                Situación laboral
+            </a>
+            <div class="sidebar-note">
+                <strong>Datos en directo</strong>
+                <span>El panel se actualiza con la hoja de cálculo publicada.</span>
+            </div>
+        </aside>
+
+        <main>
+            <div class="topbar">
+                <div class="breadcrumb">Panel de datos <span aria-hidden="true">/</span> <b>Resumen general</b></div>
+                <div class="top-actions">
+                    <span class="sync-label"><span class="sync-dot"></span><span id="sync-label">Conectando con la hoja</span></span>
+                    <button class="refresh-button" id="refresh-button" type="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M19 12a7 7 0 0 0-12-4L4 11m0 6v-5h5"/><path d="M5 12a7 7 0 0 0 12 4l3-3"/></svg>
+                        Actualizar datos
+                    </button>
+                </div>
+            </div>
+
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">INFORME DEMOGRÁFICO</p>
+                    <h1>Un vistazo a la comunidad</h1>
+                    <p class="subtitle">Edad, población y situación laboral en la provincia de Cádiz.</p>
+                </div>
+                <label class="filter-wrap" for="city-filter">
+                    POBLACIÓN
+                    <select id="city-filter" disabled><option value="all">Todas las poblaciones</option></select>
+                </label>
+            </div>
+
+            <div class="error-banner" id="error-banner" role="alert"></div>
+            <section id="dashboard" aria-live="polite">
+                <div class="loading-state">Cargando datos de la hoja de cálculo…</div>
+            </section>
+        </main>
     </div>
 
-    <hr>
+    <script>
+        const DATA_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTouJWpAla1-dYvoHW5WdTbKBmF2yNP5rz9rI-tXQlUHJ1tKC8E8edePypbA0-emQ/pub?gid=925256786&single=true&output=csv";
+        const palette = ["#774a3a", "#8c9a7a", "#d7b77c", "#c98e82", "#78949a", "#ad8465", "#a89b85"];
+        const dashboard = document.getElementById("dashboard");
+        const cityFilter = document.getElementById("city-filter");
+        const errorBanner = document.getElementById("error-banner");
+        const refreshButton = document.getElementById("refresh-button");
+        const syncLabel = document.getElementById("sync-label");
+        const ageGroups = [
+            ["0–17", 0, 17], ["18–29", 18, 29], ["30–39", 30, 39], ["40–49", 40, 49],
+            ["50–59", 50, 59], ["60–69", 60, 69], ["70+", 70, Infinity]
+        ];
+        let records = [];
+        let activeAgeGroup = null;
+        let activeEmploymentFilter = null;
 
-    <h2>Resumen</h2>
-    <p>
-        Este repositorio y fichero tienen como objetivo principal servir de práctica para aprender a utilizar nuevas herramientas informáticas en el marco de una nueva asignatura del <strong>Máster en Dirección Turística</strong> de la <strong>Universidad de Cádiz (UCA)</strong>.
-    </p>
+        function parseCsv(text) {
+            const rows = [];
+            let row = [];
+            let cell = "";
+            let quoted = false;
+            for (let i = 0; i < text.length; i += 1) {
+                const char = text[i];
+                if (char === '"' && quoted && text[i + 1] === '"') {
+                    cell += '"';
+                    i += 1;
+                } else if (char === '"') {
+                    quoted = !quoted;
+                } else if (char === "," && !quoted) {
+                    row.push(cell);
+                    cell = "";
+                } else if ((char === "\n" || char === "\r") && !quoted) {
+                    if (char === "\r" && text[i + 1] === "\n") i += 1;
+                    row.push(cell);
+                    if (row.some(value => value.trim() !== "")) rows.push(row);
+                    row = [];
+                    cell = "";
+                } else {
+                    cell += char;
+                }
+            }
+            if (cell !== "" || row.length) {
+                row.push(cell);
+                if (row.some(value => value.trim() !== "")) rows.push(row);
+            }
+            if (!rows.length) throw new Error("La hoja de cálculo no contiene filas.");
+            const headers = rows[0].map(value => value.trim().replace(/^\uFEFF/, ""));
+            const required = ["Código", "Edad", "Población", "Código postal", "Situación laboral"];
+            const indexes = Object.fromEntries(required.map(name => [name, headers.indexOf(name)]));
+            const missing = required.filter(name => indexes[name] < 0);
+            if (missing.length) throw new Error("Faltan columnas necesarias en la hoja: " + missing.join(", ") + ".");
+            return rows.slice(1).map(values => ({
+                code: (values[indexes["Código"]] || "").trim(),
+                age: Number((values[indexes["Edad"]] || "").trim()),
+                city: (values[indexes["Población"]] || "").trim(),
+                postalCode: (values[indexes["Código postal"]] || "").trim(),
+                employment: normalizeEmployment((values[indexes["Situación laboral"]] || "").trim())
+            })).filter(record => record.code && Number.isFinite(record.age) && record.city && record.employment);
+        }
 
-    <figure class="sea-image">
-        <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Baltic_Sea_view_from_Schmiedeberg_hill_in_Rerik%2C_2025-06-23.jpg/1280px-Baltic_Sea_view_from_Schmiedeberg_hill_in_Rerik%2C_2025-06-23.jpg"
-             alt="Vista de la costa del mar Báltico en Rerik, Alemania">
-        <figcaption>
-            Foto de <a href="https://commons.wikimedia.org/wiki/File:Baltic_Sea_view_from_Schmiedeberg_hill_in_Rerik,_2025-06-23.jpg" target="_blank" rel="noopener noreferrer">Radomianin / Wikimedia Commons</a>
-            (licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>).
-        </figcaption>
-    </figure>
+        function normalizeEmployment(value) {
+            const normalized = value.toLocaleLowerCase("es");
+            if (normalized === "activo" || normalized === "activa") return "Activo/a";
+            if (normalized === "desempleado" || normalized === "desempleada") return "Desempleado/a";
+            if (normalized === "jubilado" || normalized === "jubilada") return "Jubilado/a";
+            return value;
+        }
 
-    <!-- Imagen clicable que redirige a la web oficial de la Universidad de Cádiz -->
-    <a href="https://www.uca.es" target="_blank" rel="noopener noreferrer" class="uca-link" title="Ir a la web de la Universidad de Cádiz">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Logo_UCA.svg/512px-Logo_UCA.svg.png" 
-             alt="Logo de la Universidad de Cádiz" 
-             width="220" 
-             onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22260%22 height=%2275%22 viewBox=%220 0 260 75%22><rect width=%22260%22 height=%2275%22 fill=%22%23ffffff%22/><circle cx=%2240%22 cy=%2237%22 r=%2226%22 fill=%22%23005696%22/><text x=%2240%22 y=%2243%22 font-family=%22Arial, sans-serif%22 font-size=%2216%22 font-weight=%22bold%22 fill=%22%23ffffff%22 text-anchor=%22middle%22>UCA</text><text x=%2280%22 y=%2234%22 font-family=%22Georgia, serif%22 font-size=%2217%22 font-weight=%22bold%22 fill=%22%23005696%22>Universidad</text><text x=%2280%22 y=%2254%22 font-family=%22Georgia, serif%22 font-size=%2217%22 font-weight=%22bold%22 fill=%22%23005696%22>de Cádiz</text></svg>';">
-    </a>
+        function el(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined) node.textContent = text;
+            return node;
+        }
+
+        function addIcon(target, type) {
+            const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            svg.setAttribute("viewBox", "0 0 24 24");
+            svg.setAttribute("fill", "none");
+            svg.setAttribute("stroke", "currentColor");
+            svg.setAttribute("stroke-width", "1.8");
+            svg.setAttribute("stroke-linecap", "round");
+            svg.setAttribute("stroke-linejoin", "round");
+            const paths = {
+                users: '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+                age: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+                place: '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+                study: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>'
+            };
+            svg.innerHTML = paths[type];
+            target.append(svg);
+        }
+
+        function makeStat(label, value, note, icon) {
+            const card = el("article", "stat-card");
+            const top = el("div", "stat-top");
+            top.append(el("span", "", label));
+            const iconBox = el("span", "stat-icon");
+            addIcon(iconBox, icon);
+            top.append(iconBox);
+            const valueNode = el("strong", "stat-value", value);
+            const numericValue = /^(\d+)(.*)$/.exec(value);
+            if (numericValue && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                const target = Number(numericValue[1]);
+                const suffix = numericValue[2];
+                const start = performance.now();
+                valueNode.textContent = "0" + suffix;
+                const tick = now => {
+                    const progress = Math.min(1, (now - start) / 700);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    valueNode.textContent = Math.round(target * eased) + suffix;
+                    if (progress < 1) requestAnimationFrame(tick);
+                };
+                requestAnimationFrame(tick);
+            }
+            card.append(top, valueNode, el("div", "stat-foot", note));
+            return card;
+        }
+
+        function panelHeading(title, description, tag) {
+            const heading = el("div", "panel-heading");
+            const copy = document.createElement("div");
+            copy.append(el("h2", "panel-title", title), el("p", "panel-description", description));
+            heading.append(copy, el("span", "panel-tag", tag));
+            return heading;
+        }
+
+        function renderAgeChart(data) {
+            const section = el("section", "panel");
+            section.id = "age-analysis";
+            const heading = panelHeading("Distribución por edad", "Pulsa un tramo para explorar ese grupo", activeAgeGroup === null ? "EXPLORAR" : "FILTRO ACTIVO");
+            section.append(heading);
+            const chart = el("div", "age-chart");
+            const counts = ageGroups.map(([, min, max]) => data.filter(person => person.age >= min && person.age <= max).length);
+            const max = Math.max(1, ...counts);
+            ageGroups.forEach(([label], index) => {
+                const selected = activeAgeGroup === index;
+                const column = el("button", "age-column" + (selected ? " selected" : ""));
+                column.type = "button";
+                column.setAttribute("aria-pressed", String(selected));
+                column.setAttribute("aria-label", "Filtrar por edades " + label + ", " + counts[index] + " personas");
+                column.title = selected ? "Quitar filtro de edad" : "Filtrar por " + label + " años";
+                column.append(el("span", "age-count", String(counts[index])));
+                const track = el("div", "bar-track");
+                const bar = el("div", "bar");
+                bar.style.height = (counts[index] / max * 100) + "%";
+                track.append(bar);
+                column.append(track, el("span", "", label));
+                column.addEventListener("click", () => {
+                    activeAgeGroup = selected ? null : index;
+                    render();
+                });
+                chart.append(column);
+            });
+            section.append(chart);
+            return section;
+        }
+
+        function renderEmploymentChart(data) {
+            const section = el("section", "panel");
+            section.id = "employment-analysis";
+            section.append(panelHeading("Situación laboral", "Pulsa una categoría para explorarla", activeEmploymentFilter ? "FILTRO ACTIVO" : "PERFIL"));
+            const content = el("div", "employment-content");
+            const counts = new Map();
+            data.forEach(person => counts.set(person.employment, (counts.get(person.employment) || 0) + 1));
+            const entries = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+            const total = data.length || 1;
+            let start = 0;
+            const segments = entries.map(([name, count], index) => {
+                const end = start + count / total * 360;
+                const segment = palette[index % palette.length] + " " + start + "deg " + end + "deg";
+                start = end;
+                return segment;
+            });
+            const donut = el("div", "donut");
+            donut.style.background = "conic-gradient(" + (segments.join(", ") || "#f2ece4 0deg 360deg") + ")";
+            const center = el("div", "donut-center");
+            center.append(el("strong", "", String(data.length)), el("span", "", "personas"));
+            donut.append(center);
+            const legend = el("div", "legend");
+            entries.forEach(([name, count], index) => {
+                const selected = activeEmploymentFilter === name;
+                const item = el("button", "legend-item" + (selected ? " selected" : ""));
+                item.type = "button";
+                item.setAttribute("aria-pressed", String(selected));
+                item.setAttribute("aria-label", (selected ? "Quitar filtro de " : "Filtrar por ") + name + ", " + count + " personas");
+                const dot = el("span", "legend-dot");
+                dot.style.backgroundColor = palette[index % palette.length];
+                item.append(dot, el("span", "", name), el("span", "legend-value", String(count)));
+                item.addEventListener("click", () => {
+                    activeEmploymentFilter = selected ? null : name;
+                    render();
+                });
+                legend.append(item);
+            });
+            if (!entries.length) legend.append(el("span", "panel-description", "Sin datos disponibles"));
+            content.append(donut, legend);
+            section.append(content);
+            return section;
+        }
+
+        function renderCityChart(data) {
+            const section = el("section", "panel city-panel");
+            section.append(panelHeading("Personas por población", "Comparativa de registros por municipio", "LOCALIZACIÓN"));
+            const chart = el("div", "city-chart");
+            const counts = new Map();
+            data.forEach(person => counts.set(person.city, (counts.get(person.city) || 0) + 1));
+            const entries = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+            const max = Math.max(1, ...entries.map(([, count]) => count));
+            entries.forEach(([city, count], index) => {
+                const selected = cityFilter.value === city;
+                const row = el("button", "city-row" + (selected ? " selected" : ""));
+                row.type = "button";
+                row.setAttribute("aria-pressed", String(selected));
+                row.setAttribute("aria-label", (selected ? "Quitar filtro de " : "Filtrar por ") + city + ", " + count + " personas");
+                const track = el("div", "city-track");
+                const fill = el("div", "city-fill");
+                fill.style.width = (count / max * 100) + "%";
+                fill.style.animationDelay = (index * .08) + "s";
+                track.append(fill);
+                row.append(el("span", "city-name", city), track, el("span", "city-value", String(count)));
+                row.addEventListener("click", () => {
+                    cityFilter.value = selected ? "all" : city;
+                    activeAgeGroup = null;
+                    activeEmploymentFilter = null;
+                    render();
+                });
+                chart.append(row);
+            });
+            if (!entries.length) chart.append(el("p", "panel-description", "Sin datos disponibles para esta población."));
+            section.append(chart);
+            return section;
+        }
+
+        function renderInsights(cityData, data) {
+            const section = el("section", "insight-strip");
+            section.setAttribute("aria-label", "Lecturas inteligentes de los datos");
+            const intro = el("div", "insight-intro");
+            const spark = el("span", "insight-spark");
+            spark.setAttribute("aria-hidden", "true");
+            spark.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14Z"/></svg>';
+            const introCopy = document.createElement("div");
+            introCopy.append(el("strong", "", "Lecturas inteligentes"), el("span", "", "HALLAZGOS · ACTUALIZADOS AL INSTANTE"));
+            intro.append(spark, introCopy);
+
+            const cityCounts = new Map();
+            cityData.forEach(person => cityCounts.set(person.city, (cityCounts.get(person.city) || 0) + 1));
+            const topCity = Array.from(cityCounts.entries()).sort((a, b) => b[1] - a[1])[0];
+            const ageCounts = ageGroups.map(([label, min, max]) => [label, cityData.filter(person => person.age >= min && person.age <= max).length]);
+            const topAge = ageCounts.sort((a, b) => b[1] - a[1])[0];
+            const employmentCounts = new Map();
+            data.forEach(person => employmentCounts.set(person.employment, (employmentCounts.get(person.employment) || 0) + 1));
+            const topEmployment = Array.from(employmentCounts.entries()).sort((a, b) => b[1] - a[1])[0];
+            const metric = (label, value, count, total) => {
+                const item = el("div", "insight-metric");
+                const percent = total ? Math.round(count / total * 100) : 0;
+                item.append(el("span", "", label), el("strong", "", value || "Sin datos"), el("span", "", total ? percent + "% · " + count + " personas" : "Sin datos en este filtro"));
+                return item;
+            };
+            section.append(intro,
+                metric("Población destacada", topCity && topCity[0], topCity ? topCity[1] : 0, cityData.length),
+                metric("Grupo de edad líder", topAge && topAge[0] + " años", topAge ? topAge[1] : 0, cityData.length),
+                metric("Perfil laboral líder", topEmployment && topEmployment[0], topEmployment ? topEmployment[1] : 0, data.length)
+            );
+            return section;
+        }
+
+        function renderTable(data) {
+            const section = el("section", "panel table-panel");
+            const heading = el("div", "panel-heading");
+            const copy = document.createElement("div");
+            copy.append(el("h2", "panel-title", "Registros de la encuesta"), el("p", "panel-description", "Listado de respuestas de la hoja de cálculo"));
+            const tools = el("div", "table-tools");
+            const search = document.createElement("input");
+            search.className = "search-input";
+            search.type = "search";
+            search.placeholder = "Buscar registros…";
+            search.setAttribute("aria-label", "Buscar por código, población o situación laboral");
+            tools.append(search);
+            heading.append(copy, tools);
+            section.append(heading);
+            const wrap = el("div", "table-wrap");
+            const table = document.createElement("table");
+            const thead = document.createElement("thead");
+            const headRow = document.createElement("tr");
+            ["Código", "Edad", "Población", "Código postal", "Situación laboral"].forEach(label => headRow.append(el("th", "", label)));
+            thead.append(headRow);
+            const tbody = document.createElement("tbody");
+            const filtered = () => {
+                const query = search.value.trim().toLocaleLowerCase("es");
+                const matching = data.filter(person => [person.code, person.city, person.employment, person.postalCode].some(value => value.toLocaleLowerCase("es").includes(query)));
+                tbody.replaceChildren();
+                if (!matching.length) {
+                    const row = document.createElement("tr");
+                    const cell = el("td", "empty-row", "No hay registros que coincidan con la búsqueda.");
+                    cell.colSpan = 5;
+                    row.append(cell);
+                    tbody.append(row);
+                    return;
+                }
+                matching.slice(0, 8).forEach(person => {
+                    const row = document.createElement("tr");
+                    row.append(el("td", "user-code", person.code), el("td", "", String(person.age)), el("td", "", person.city), el("td", "", person.postalCode));
+                    const statusCell = document.createElement("td");
+                    const pill = el("span", "status-pill", person.employment);
+                    pill.dataset.status = person.employment;
+                    statusCell.append(pill);
+                    row.append(statusCell);
+                    tbody.append(row);
+                });
+            };
+            search.addEventListener("input", filtered);
+            filtered();
+            table.append(thead, tbody);
+            wrap.append(table);
+            section.append(wrap);
+            return section;
+        }
+
+        function render() {
+            const selectedCity = cityFilter.value;
+            const cityData = selectedCity === "all" ? records : records.filter(person => person.city === selectedCity);
+            const selectedAge = activeAgeGroup === null ? null : ageGroups[activeAgeGroup];
+            const ageData = selectedAge ? cityData.filter(person => person.age >= selectedAge[1] && person.age <= selectedAge[2]) : cityData;
+            const data = activeEmploymentFilter ? ageData.filter(person => person.employment === activeEmploymentFilter) : ageData;
+            const averageAge = data.length ? Math.round(data.reduce((sum, person) => sum + person.age, 0) / data.length) : 0;
+            const underThirty = data.length ? Math.round(data.filter(person => person.age < 30).length / data.length * 100) : 0;
+            const stats = el("section", "stats-grid");
+            stats.id = "overview";
+            stats.setAttribute("aria-label", "Indicadores principales");
+            stats.append(
+                makeStat("Personas encuestadas", String(data.length), "Respuestas registradas", "users"),
+                makeStat("Edad promedio", data.length ? averageAge + " años" : "—", "Promedio de edad", "age"),
+                makeStat("Poblaciones", String(new Set(data.map(person => person.city)).size), "Municipios representados", "place"),
+                makeStat("Menores de 30", data.length ? underThirty + "%" : "—", "Personas de 0 a 29 años", "study")
+            );
+            const charts = el("div", "charts-grid");
+            charts.append(renderAgeChart(cityData), renderEmploymentChart(ageData));
+            const footer = el("div", "footer", "Fuente: hoja de cálculo publicada · " + data.length + " registros en esta vista");
+            dashboard.replaceChildren(stats, renderInsights(cityData, data), charts, renderCityChart(cityData), renderTable(data), footer);
+        }
+
+        function populateCityFilter() {
+            const cities = Array.from(new Set(records.map(person => person.city))).sort((a, b) => a.localeCompare(b, "es"));
+            cityFilter.replaceChildren(new Option("Todas las poblaciones", "all"));
+            cities.forEach(city => cityFilter.add(new Option(city, city)));
+            cityFilter.disabled = false;
+        }
+
+        async function loadData() {
+            refreshButton.disabled = true;
+            refreshButton.classList.add("loading");
+            syncLabel.textContent = "Actualizando datos";
+            errorBanner.classList.remove("visible");
+            try {
+                const response = await fetch(DATA_URL, { cache: "no-store" });
+                if (!response.ok) throw new Error("La hoja respondió con el código " + response.status + ".");
+                const csv = await response.text();
+                const loaded = parseCsv(csv);
+                if (!loaded.length) throw new Error("No se encontraron registros válidos en la hoja.");
+                records = loaded;
+                populateCityFilter();
+                render();
+                syncLabel.textContent = "Datos actualizados";
+            } catch (error) {
+                console.error("No se pudieron cargar los datos de la hoja de cálculo:", error);
+                syncLabel.textContent = "Error al actualizar";
+                errorBanner.textContent = "No se pudieron cargar los datos: " + error.message + " Comprueba tu conexión e inténtalo de nuevo.";
+                errorBanner.classList.add("visible");
+                if (records.length) render();
+                else dashboard.replaceChildren(el("div", "loading-state", "No hay datos disponibles. Vuelve a intentarlo con «Actualizar datos»."));
+            } finally {
+                refreshButton.disabled = false;
+                refreshButton.classList.remove("loading");
+            }
+        }
+
+        cityFilter.addEventListener("change", () => {
+            activeAgeGroup = null;
+            activeEmploymentFilter = null;
+            render();
+        });
+        document.querySelectorAll(".nav-item").forEach(link => {
+            link.addEventListener("click", () => {
+                document.querySelectorAll(".nav-item").forEach(item => item.classList.remove("active"));
+                link.classList.add("active");
+            });
+        });
+        refreshButton.addEventListener("click", loadData);
+        loadData();
+    </script>
 </body>
 </html>

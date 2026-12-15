@@ -1,11 +1,7 @@
-# Viva el profesor
+# Gráficas HTML
 
-**Autora:** Daniela Calvario  
-**Fecha:** 9 de diciembre de 2026  
-**Correo electrónico:** [dani.calvariogurrea@uca.es](mailto:tu.correo@uca.es)  
+Panel demográfico interactivo en español, diseñado para escritorio. Presenta indicadores, distribución por edades, situación laboral, población y registros de encuesta con una paleta arena y caoba.
 
----
+Los gráficos y las lecturas destacadas se calculan a partir de la hoja de cálculo publicada en Google Sheets. La página solicita los datos al abrirse y permite actualizarlos, filtrar por población y explorar tramos de edad.
 
-## Resumen
-
-Este repositorio y fichero tienen como objetivo principal servir de práctica para aprender a utilizar nuevas herramientas informáticas en el marco de una nueva asignatura del **Máster en Dirección Turística** de la **Universidad de Cádiz (UCA)**.
+Abre `index.html` en un navegador con conexión a internet para consultar los datos.
